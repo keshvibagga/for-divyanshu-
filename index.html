@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💕</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ffe6ec, #fff);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: 0.6s;
+}
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 22px;
+    box-shadow: 0 20px 40px rgba(255, 182, 193, 0.5);
+    max-width: 420px;
+    width: 90%;
+}
+h1 { color: #e75480; }
+h3 { color: #e75480; }
+p { color: #444; font-size: 16px; white-space: pre-wrap; }
+.btn {
+    padding: 12px 26px;
+    margin: 10px;
+    border: none;
+    border-radius: 30px;
+    background: #ffb6c1;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.btn:hover { background: #ff8fab; transform: scale(1.05); }
+.hidden { display: none; }
+.days button { width: 100%; margin: 7px 0; }
+.valentine { background: linear-gradient(135deg, #ff4d6d, #ffb3c6); font-weight: bold; box-shadow: 0 10px 20px rgba(255, 77, 109, 0.6); }
+/* NO button chaos */
+#noBtn { position: absolute; }
+#roast { color: #ff4d6d; font-size: 14px; margin-top: 10px; }
+/* Polaroids */
+.photos { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+.polaroid { background: white; padding: 10px; border-radius: 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.25); }
+.polaroid:nth-child(1) { transform: rotate(-6deg); }
+.polaroid:nth-child(2) { transform: rotate(3deg); }
+.polaroid:nth-child(3) { transform: rotate(-2deg); }
+.polaroid img { width: 120px; height: 150px; object-fit: cover; border-radius: 6px; }
+/* Glow + end screen */
+.glow { animation: glow 2s ease-in-out infinite alternate; }
+@keyframes glow { from { box-shadow: 0 0 20px rgba(255,182,193,0.6); } to { box-shadow: 0 0 45px rgba(255,77,109,0.9); } }
+.dark-bg { background: radial-gradient(circle, #ffcad4, #1a1a1a); }
+/* Quiz styles */
+.quiz-question { text-align: left; margin: 15px 0; }
+.quiz-question p { margin-bottom: 5px; }
+.quiz-option { display:block; margin:5px 0; padding:8px 10px; border-radius:8px; border:1px solid #ffb6c1; cursor:pointer; }
+.quiz-option:hover { background:#ffb6c1; color:white; }
+.correct { background:#4CAF50; color:white; border:none; }
+.wrong { background:#f44336; color:white; border:none; }
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div class="card" id="landing">
+    <h1>Will you be my Valentine? 💘</h1>
+    <h3>try saying no please i added transitions haha</h3>
+    <button class="btn" onclick="acceptLove()">Yes 💕</button>
+    <button class="btn" id="noBtn">No 🙃</button>
+    <p id="roast"></p>
+</div>
+
+<!-- DAYS -->
+<div class="card hidden" id="daysPage">
+    <h1>Happy Valentine’s Day My Love 💖</h1>
+    <div class="days">
+        <button class="btn" onclick="showMsg('rose')">🌹 Rose Day</button>
+        <button class="btn" onclick="showMsg('propose')">💍 Propose Day</button>
+        <button class="btn" onclick="showMsg('chocolate')">🍫 Chocolate Day</button>
+        <button class="btn" onclick="showMsg('teddy')">🧸 Teddy Day</button>
+        <button class="btn" onclick="showMsg('promise')">🤞 Promise Day</button>
+        <button class="btn" onclick="showMsg('hug')">🤗 Hug Day</button>
+        <button class="btn" onclick="showMsg('kiss')">💋 Kiss Day</button>
+        <button class="btn valentine" onclick="showMsg('valentine')">❤️ Valentine’s Day ❤️</button>
+    </div>
+</div>
+
+<!-- MESSAGE -->
+<div class="card hidden" id="messagePage">
+    <h1 id="msgTitle"></h1>
+    <p id="msgText"></p>
+    <!-- Back button only for non-Valentine days -->
+    <button class="btn hidden" id="dayBackBtn" onclick="goBack()">⬅ Go back baby</button>
+    <!-- Valentine buttons -->
+    <button class="btn hidden" id="photoBtn" onclick="openPhotos()">Click me babygurl 😘</button>
+    <button class="btn hidden" id="quizBtn" onclick="openQuiz()">Take Relationship Quiz 💕</button>
+</div>
+
+<!-- PHOTOS -->
+<div class="card hidden" id="photoPage">
+    <h1>Us. Always. 💞</h1>
+    <div class="photos">
+        <div class="polaroid"><img src="WhatsApp Image 2026-02-13 at 10.41.14 PM.jpeg"></div>
+        <div class="polaroid"><img src="WhatsApp Image 2026-02-13 at 10.42.17 PM.jpeg"></div>
+        <div class="polaroid"><img src="WhatsApp Image 2026-02-13 at 10.42.19 PM.jpeg"></div>
+    </div>
+    <button class="btn" onclick="backToValentine()">⬅ Go back bby</button>
+    <h3>i'll give you a small valentine's day present the next time we meet babygurl. sorry i am a bit late but just know i love you divyanshu  </h3>
+</div>
+
+<!-- QUIZ -->
+<div class="card hidden" id="quizPage">
+    <h1>Relationship Quiz 💖</h1>
+    <div id="quizContainer"></div>
+    <button class="btn hidden" id="showResultBtn" onclick="showResults()">Show Results</button>
+    <button class="btn hidden" id="backValentineBtn" onclick="backToValentine()">⬅ Go back bby</button>
+</div>
+
+<script>
+// NO button chaos
+const noBtn = document.getElementById("noBtn");
+const roastText = document.getElementById("roast");
+const roasts = ["Excuse me?? 😒","Wrong choice babe 😏","Nice try 💀","You really thought?","Not an option, love 😌"];
+noBtn.addEventListener("mouseover", () => {
+    const x = Math.random() * (window.innerWidth - 120);
+    const y = Math.random() * (window.innerHeight - 60);
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+    roastText.innerText = roasts[Math.floor(Math.random()*roasts.length)];
+});
+
+// Show days page
+function acceptLove() {
+    landing.classList.add("hidden");
+    daysPage.classList.remove("hidden");
+}
+
+// Show message for selected day
+function showMsg(day) {
+    daysPage.classList.add("hidden");
+    messagePage.classList.remove("hidden");
+
+    // Hide all buttons first
+    photoBtn.classList.add("hidden");
+    quizBtn.classList.add("hidden");
+    dayBackBtn.classList.add("hidden");
+
+    const messages = {
+        rose: ["🌹 Rose Day", "Happy rose day my love,you gave me 3 pretty roses this week yet you were the most valuable asset i could ever have and just know that you are the prettiest flower of the world."],
+        propose: ["💍 Propose Day", "You already clicked yes on the first hand so you are already taken by mee my love. i love the ring you gave me i don't know if anything is more precious than that in this universe. Happy propose day my husband."],
+        chocolate: ["🍫 Chocolate Day", "Happy chocolate day my love, you are as sweet as my fav chocolate. i hope for the years and years of sweetness in our relationship"],
+        teddy: ["🧸 Teddy Day", "My sweetest and softest teddy, I want to be cuddled by you forever. you are no less than a gushy mushy teddy bear to me and your cutu cutu ass is sooo nvm. Happy teddy day."],
+        promise: ["🤞 Promise Day", "I promise to be yours forever love. i'll stay the same forever only for you and only yours. Happy promise day."],
+        hug: ["🤗 Hug Day", "I love being embraced by you my forever. when your arms are around me it feels like the world can stop and i am where i always needed to be, tho i,ve never had a calming longing hug wuth you yet i think it will be the seetest feeling i could ever experience Happy hug day."],
+        kiss: ["💋 Kiss Day", "My forehead has plenty of space for unlimited kisses my love, being pecked by you is the feeling that has a special place in my heart specially those pecks you left on my lap i bet they are still there and i never going to fade away. Happy kiss day."],
+        valentine: ["❤️ Valentine’s Day ❤️", "Happy Valentine’s Day my valentine… I love you the most in this world you are above everything (first click the click me button then come back and take the quiz hehe) ."]
+    };
+
+    msgTitle.innerText = messages[day][0];
+    msgText.textContent = "";
+
+    let i = 0;
+    const text = messages[day][1];
+
+    const typing = setInterval(() => {
+        if (i < text.length) {
+            msgText.textContent += text.charAt(i);
+            i++;
+        } else {
+            clearInterval(typing);
+        }
+    }, 40);
+
+    if(day === "valentine") {
+        photoBtn.classList.remove("hidden");
+        quizBtn.classList.remove("hidden");
+    } else {
+        dayBackBtn.classList.remove("hidden");
+    }
+}
+
+// Back to days page for non-Valentine messages
+function goBack() {
+    messagePage.classList.add("hidden");
+    daysPage.classList.remove("hidden");
+}
+
+// Polaroids
+function openPhotos(){
+    messagePage.classList.add("hidden");
+    photoPage.classList.remove("hidden");
+    photoPage.classList.add("glow");
+    document.body.classList.add("dark-bg");
+}
+
+// Back to Valentine page
+function backToValentine(){
+    photoPage.classList.add("hidden");
+    quizPage.classList.add("hidden");
+    messagePage.classList.remove("hidden");
+    messagePage.classList.add("glow");
+}
+
+// QUIZ
+const quizQuestions = [
+    {q:"Who's more romantic?", a:["Keshvi","Divyanshu"], correct:0},
+    {q:"Who's the best?", a:["Keshvi","Divyanshu"], correct:0},
+    {q:"Who's more loving?", a:["Keshvi","Divyanshu"], correct:0},
+    {q:"Who's more smarter?", a:["Keshvi","Divyanshu"], correct:0},
+    {q:"Who's prettier?", a:["Keshvi","Divyanshu"], correct:1}
+];
+
+function openQuiz(){
+    messagePage.classList.add("hidden");
+    quizPage.classList.remove("hidden");
+    quizPage.classList.remove("glow");
+    const container = document.getElementById("quizContainer");
+    container.innerHTML="";
+    quizQuestions.forEach((q,i)=>{
+        const div = document.createElement("div");
+        div.classList.add("quiz-question");
+        div.innerHTML = `<p>${i+1}. ${q.q}</p>`;
+        q.a.forEach((opt,j)=>{
+            const btn = document.createElement("button");
+            btn.className="quiz-option";
+            btn.innerText=opt;
+            btn.onclick=()=>{ q.selected=j; checkAllAnswered(); };
+            div.appendChild(btn);
+        });
+        container.appendChild(div);
+    });
+    document.getElementById("showResultBtn").classList.add("hidden");
+    document.getElementById("backValentineBtn").classList.add("hidden");
+}
+
+function checkAllAnswered(){
+    const allAnswered = quizQuestions.every(q=>q.selected!==undefined);
+    if(allAnswered){
+        document.getElementById("showResultBtn").classList.remove("hidden");
+    }
+}
+
+function showResults(){
+    let score=0;
+    quizQuestions.forEach((q,i)=>{
+        const div = document.getElementsByClassName("quiz-question")[i];
+        const buttons = div.getElementsByClassName("quiz-option");
+        for(let k=0;k<buttons.length;k++){
+            buttons[k].disabled=true;
+            if(k===q.correct) buttons[k].classList.add("correct");
+            else if(k===q.selected && k!==q.correct) buttons[k].classList.add("wrong");
+        }
+        if(q.selected===q.correct) score++;
+    });
+    const container = document.getElementById("quizContainer");
+    const msg = document.createElement("p");
+    msg.style.fontWeight="bold";
+    msg.style.marginTop="15px";
+    msg.innerText= score===5?"Love youu my suar 💖":"Come on bby, of course you are the prettiest 😘";
+    container.appendChild(msg);
+    document.getElementById("showResultBtn").classList.add("hidden");
+    document.getElementById("backValentineBtn").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
